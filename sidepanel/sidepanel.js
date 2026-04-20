@@ -103,20 +103,8 @@
     }
 
     if (currentView === 'groups') {
-      const grouped = new Map();
-      const ungrouped = [];
-      for (const tab of filtered) {
-        if (tab.groupId && tab.groupId !== -1) {
-          const key = tab.groupId;
-          if (!grouped.has(key)) {
-            grouped.set(key, { name: tab.groupName, color: tab.groupColor, tabs: [] });
-          }
-          grouped.get(key).tabs.push(tab);
-        } else {
-          ungrouped.push(tab);
-        }
-      }
-      return { type: 'groups', grouped, ungrouped };
+      const grouped = TabManager.groupByDomain(filtered);
+      return { type: 'groups', grouped };
     }
 
     const byWindow = new Map();
@@ -147,21 +135,14 @@
         });
       });
     } else if (data.type === 'groups') {
-      for (const [groupId, group] of data.grouped) {
-        dom.tabList.appendChild(createGroupHeader(groupId, group));
-        if (!collapsedGroups.has(groupId)) {
+      for (const [siteName, group] of data.grouped) {
+        dom.tabList.appendChild(createGroupHeader(siteName, group));
+        if (!collapsedGroups.has(siteName)) {
           group.tabs.forEach(tab => {
             dom.tabList.appendChild(createTabItem(tab));
             totalTabs++;
           });
         }
-      }
-      if (data.ungrouped.length > 0) {
-        dom.tabList.appendChild(createWindowDivider(0, -1, '未分组'));
-        data.ungrouped.forEach(tab => {
-          dom.tabList.appendChild(createTabItem(tab));
-          totalTabs++;
-        });
       }
     } else if (data.type === 'duplicates') {
       if (data.groups.length === 0) {
@@ -253,37 +234,37 @@
     return div;
   }
 
-  function createGroupHeader(groupId, group) {
+  function createGroupHeader(siteName, group) {
     const div = document.createElement('div');
-    div.className = 'group-header' + (collapsedGroups.has(groupId) ? ' collapsed' : '');
+    div.className = 'group-header' + (collapsedGroups.has(siteName) ? ' collapsed' : '');
 
-    const colorDot = document.createElement('span');
-    colorDot.className = 'group-color';
-    const colorMap = { grey: '#5f6368', blue: '#1a73e8', red: '#d93025', yellow: '#f9ab00', green: '#188038', pink: '#d01884', purple: '#a142f4', cyan: '#007b83', orange: '#fa903e' };
-    colorDot.style.background = colorMap[group.color] || '#5f6368';
+    const icon = document.createElement('img');
+    icon.className = 'group-icon';
+    icon.src = group.favicon || 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="%23888"/></svg>';
+    icon.onerror = () => { icon.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="2" fill="%23888"/></svg>'; };
 
     const name = document.createElement('span');
     name.className = 'group-name';
-    name.textContent = group.name || '未命名分组';
+    name.textContent = siteName;
 
     const count = document.createElement('span');
     count.className = 'group-count';
-    count.textContent = `${group.tabs.length} 个标签`;
+    count.textContent = `${group.tabs.length}`;
 
     const chevron = document.createElement('span');
     chevron.className = 'group-chevron';
     chevron.textContent = '▼';
 
-    div.appendChild(colorDot);
+    div.appendChild(icon);
     div.appendChild(name);
     div.appendChild(count);
     div.appendChild(chevron);
 
     div.addEventListener('click', () => {
-      if (collapsedGroups.has(groupId)) {
-        collapsedGroups.delete(groupId);
+      if (collapsedGroups.has(siteName)) {
+        collapsedGroups.delete(siteName);
       } else {
-        collapsedGroups.add(groupId);
+        collapsedGroups.add(siteName);
       }
       render();
     });

@@ -239,6 +239,13 @@ body {
   flex-shrink: 0;
 }
 
+.group-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
 .group-name {
   font-size: 12px;
   font-weight: 600;
