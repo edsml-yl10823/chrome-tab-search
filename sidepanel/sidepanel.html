@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Search</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div id="app">
+    <header id="search-header">
+      <div class="search-row">
+        <input type="text" id="search-input" placeholder="搜索标签页..." autocomplete="off" />
+        <button id="session-btn" title="Session 管理">⏱</button>
+      </div>
+      <nav class="view-tabs">
+        <button class="view-tab active" data-view="all">全部</button>
+        <button class="view-tab" data-view="groups">分组</button>
+        <button class="view-tab" data-view="duplicates">重复</button>
+      </nav>
+    </header>
+    <main id="tab-list"></main>
+    <footer id="action-bar" class="hidden">
+      <span id="selected-count">已选 0 个</span>
+      <div class="action-buttons">
+        <button id="close-selected-btn">关闭选中</button>
+        <button id="save-session-btn">保存为 Session</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="session-panel" class="hidden">
+    <div class="session-header">
+      <h3>已保存的 Session</h3>
+      <button id="session-close-btn">✕</button>
+    </div>
+    <div id="session-list"></div>
+  </div>
+
+  <script src="../utils/search.js"></script>
+  <script src="../utils/tab-manager.js"></script>
+  <script src="../utils/storage.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
